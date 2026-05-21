@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabores do Brasil - Turismo Gastronômico</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:linear-gradient(135deg,#ffb347,#ff7043);
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:20px;
+}
+
+.container{
+    background:white;
+    width:100%;
+    max-width:900px;
+    border-radius:20px;
+    padding:25px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+}
+
+h1{
+    text-align:center;
+    color:#d84315;
+    margin-bottom:10px;
+}
+
+.subtitle{
+    text-align:center;
+    margin-bottom:20px;
+    color:#555;
+}
+
+.game-board{
+    display:grid;
+    grid-template-columns:repeat(5,1fr);
+    gap:10px;
+    margin-bottom:25px;
+}
+
+.house{
+    background:#ffe0b2;
+    border:3px solid #ff9800;
+    border-radius:12px;
+    height:90px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-weight:bold;
+    color:#5d4037;
+    position:relative;
+}
+
+.player{
+    width:25px;
+    height:25px;
+    background:#e91e63;
+    border-radius:50%;
+    position:absolute;
+    bottom:5px;
+}
+
+.info{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+button{
+    padding:12px 25px;
+    border:none;
+    background:#ff5722;
+    color:white;
+    font-size:16px;
+    border-radius:10px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#e64a19;
+}
+
+.question-box{
+    background:#fff3e0;
+    border-left:6px solid #ff9800;
+    padding:20px;
+    border-radius:10px;
+    display:none;
+}
+
+.question{
+    font-size:18px;
+    margin-bottom:15px;
+}
+
+.answers button{
+    display:block;
+    width:100%;
+    margin-bottom:10px;
+    background:#ff9800;
+}
+
+.answers button:hover{
+    background:#f57c00;
+}
+
+.result{
+    margin-top:15px;
+    font-weight:bold;
+    font-size:18px;
+}
+
+.win{
+    text-align:center;
+    font-size:28px;
+    color:green;
+    margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>🍲 Sabores do Brasil</h1>
+<p class="subtitle">
+Jogo Digital sobre Turismo Gastronômico
+</p>
+
+<div class="game-board" id="board"></div>
+
+<div class="info">
+    <h2>Posição do Jogador: <span id="position">1</span></h2>
+    <br>
+    <button onclick="rollDice()">🎲 Jogar Dado</button>
+</div>
+
+<div class="question-box" id="questionBox">
+    <div class="question" id="question"></div>
+
+    <div class="answers" id="answers"></div>
+
+    <div class="result" id="result"></div>
+</div>
+
+<div class="win" id="win"></div>
+
+</div>
+
+<script>
+
+const board = document.getElementById("board");
+const positionText = document.getElementById("position");
+
+let playerPosition = 1;
+
+const totalHouses = 20;
+
+for(let i=1;i<=totalHouses;i++){
+
+    const house = document.createElement("div");
+    house.classList.add("house");
+    house.id = "house"+i;
+    house.innerHTML = i;
+
+    board.appendChild(house);
+}
+
+function updatePlayer(){
+
+    document.querySelectorAll(".player").forEach(p => p.remove());
+
+    const player = document.createElement("div");
+    player.classList.add("player");
+
+    document.getElementById("house"+playerPosition).appendChild(player);
+
+    positionText.innerText = playerPosition;
+
+    if(playerPosition >= totalHouses){
+        document.getElementById("win").innerHTML =
+        "🏆 Você concluiu a Rota Gastronômica do Brasil!";
+    }
+}
+
+updatePlayer();
+
+const questions = [
+
+{
+question:"Qual estado brasileiro é famoso pelo acarajé?",
+answers:["Bahia","Paraná","Rio Grande do Sul","Amazonas"],
+correct:0
+},
+
+{
+question:"O turismo gastronômico valoriza:",
+answers:[
+"Apenas hotéis",
+"A cultura alimentar local",
+"Somente praias",
+"Apenas museus"
+],
+correct:1
+},
+
+{
+question:"Qual ingrediente é símbolo da culinária paraense?",
+answers:["Açaí","Milho","Batata","Trigo"],
+correct:0
+},
+
+{
+question:"O Enoturismo está relacionado a:",
+answers:[
+"Passeios de bicicleta",
+"Turismo religioso",
+"Visitas a vinícolas",
+"Cinema"
+],
+correct:2
+},
+
+{
+question:"Qual comida típica é muito tradicional no Nordeste?",
+answers:[
+"Sushi",
+"Pizza",
+"Tacacá",
+"Baião de Dois"
+],
+correct:3
+},
+
+{
+question:"O Turismo Gastronômico faz parte do:",
+answers:[
+"Turismo Cultural",
+"Turismo Espacial",
+"Turismo Militar",
+"Turismo Industrial"
+],
+correct:0
+}
+
+];
+
+function rollDice(){
+
+    if(playerPosition >= totalHouses){
+        return;
+    }
+
+    const dice = Math.floor(Math.random()*6)+1;
+
+    playerPosition += dice;
+
+    if(playerPosition > totalHouses){
+        playerPosition = totalHouses;
+    }
+
+    updatePlayer();
+
+    showQuestion();
+}
+
+function showQuestion(){
+
+    const questionBox = document.getElementById("questionBox");
+    const questionText = document.getElementById("question");
+    const answersDiv = document.getElementById("answers");
+    const result = document.getElementById("result");
+
+    result.innerHTML = "";
+
+    const randomQuestion =
+    questions[Math.floor(Math.random()*questions.length)];
+
+    questionText.innerHTML = randomQuestion.question;
+
+    answersDiv.innerHTML = "";
+
+    randomQuestion.answers.forEach((answer,index)=>{
+
+        const button = document.createElement("button");
+
+        button.innerText = answer;
+
+        button.onclick = ()=>{
+
+            if(index === randomQuestion.correct){
+
+                result.innerHTML = "✅ Resposta Correta!";
+
+            }else{
+
+                result.innerHTML =
+                "❌ Resposta Errada! Você volta 1 casa.";
+
+                playerPosition--;
+
+                if(playerPosition < 1){
+                    playerPosition = 1;
+                }
+
+                updatePlayer();
+            }
+        }
+
+        answersDiv.appendChild(button);
+    });
+
+    questionBox.style.display = "block";
+}
+
+</script>
+
+</body>
+</html>
